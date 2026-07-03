@@ -1,2 +1,5 @@
 # md-snhu.github.io
-GitHub Pages
+
+Michael Daniel
+
+CS-499 ePortfolio SNHU
