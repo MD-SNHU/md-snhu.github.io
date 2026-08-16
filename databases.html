@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Databases | CS-499 ePortfolio</title>
+    <meta name="description" content="Enhancement Three: compound indexing, projection, and least-privilege database access for a MongoDB-backed dashboard.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <p class="name"><a href="index.html">Michael Daniel</a></p>
+        <p class="course">CS-499 Computer Science Capstone &middot; Southern New Hampshire University</p>
+      </div>
+    </header>
+    <nav class="site" aria-label="Portfolio sections">
+      <div class="wrap">
+        <a href="index.html">Self-Assessment</a>
+        <a href="code-review.html">Code Review</a>
+        <a href="software-design.html">Software Design</a>
+        <a href="algorithms.html">Algorithms</a>
+        <a href="databases.html" aria-current="page">Databases</a>
+        <a class="ext" href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a>
+      </div>
+    </nav>
+    <main id="main">
+      <div class="wrap">
+        <h1>Enhancement Three: Databases</h1>
+        <p class="artifact-name">Grazioso Salvare Dashboard</p>
+        <p class="artifact-meta">MongoDB &middot; enhanced from the Enhancement One codebase</p>
+        <aside class="note"><p>This enhancement starts from the Enhancement One code, not the original CS-340 notebook. I did that so I could work on the database changes without the original notebook structure getting in the way. The original folder for this enhancement is identical to the enhanced folder for Enhancement One.</p></aside>
+        <article>
+          <p>The artifact is my Grazioso Salvare dashboard, a Python application I originally built in CS-340 in early 2026. It lets a user browse Austin Animal Center shelter data, filter for dogs that fit rescue training profiles, and see the results in a table, a breed chart, and a map. It uses MongoDB for storage and Dash for the web interface. This is the same artifact I enhanced for the software design category earlier in this course. This enhancement improves its database side.</p>
+          <p>I picked this artifact because its data layer worked, but there were several aspects of it that I felt could be improved upon. Every query returned full documents whether the dashboard needed them or not, breed counting happened in pandas on data sent to the browser, and the dashboard connected with an account that could write and delete even though it only ever reads. There was also nothing in the project that measured how the queries actually ran.</p>
+          <p>The enhancement I made for this project addressed each of these issues while allowing me to showcase my skills with databases.</p>
+          <p>I captured explain results with execution statistics before and after building a compound index shaped around the rescue queries. I chose the index field order around the way the rescue-profile queries are structured. I followed MongoDB's Equality, Sort, Range (ESR) guideline by putting the fields used for equality conditions before the age field, which is queried as a range. Before I made this change, every rescue query examined all 10,000 documents to return 17 or fewer documents. Now, each query examines only the documents it returns. My testing shows a major reduction in the amount of database work required for the rescue queries.</p>
+          <p>The dashboard now requests only the 10 fields it actually uses instead of all 17, which cut a sample document from 502 bytes to 283. For that document, that's about a 44% reduction in the serialized JSON size.</p>
+          <p>The breed chart is now built by a MongoDB aggregation pipeline instead of pandas. The database returns at most ten small summary rows instead of requiring the application to count breeds from full records. I also discovered an improvement I had not expected when I began working on the pipeline. For each of the three rescue profiles, MongoDB can answer the aggregation entirely from the compound index. The explain results showed zero documents examined because every field required by those profile aggregations was available in the index keys. Reset still examines the full collection because it intentionally summarizes every animal.</p>
+          <p>In my earlier software design enhancement, I made the general CRUD class safer by preventing an empty delete query. For this database enhancement, I went a step further for the dashboard and removed write operations from its data access path entirely. The dashboard's account now has a custom role with one privilege action, find, on one collection. The dashboard uses a new read-only AnimalReader class. I removed my old CRUD module from this version of the project. I verified that the aacuser account can't write by testing it in the mongo shell.</p>
+          <p>This enhancement covered the outcomes I set out to cover. I hit outcome 3, designing and evaluating a computing solution using algorithmic principles and managing the trade-offs. My index design and testing to verify that it makes a performance difference both satisfy the outcome requirements. Choosing to stick with MongoDB instead of migrating to a relational database and defining what stayed out of scope were managed trade-offs.</p>
+          <p>I also covered outcome 4, using well-founded techniques and tools that deliver value. The explain-based before and after measurement gave me a way to evaluate query performance. This lets me show that my enhancement makes a measurable reduction in the work performed by the database.</p>
+          <p>I also covered outcome 5, developing a security mindset. Using two MongoDB accounts, one of which has a single-privilege role, moving to a read-only data access class, and validating the filter input before it is sent to the database all are anticipating potential security issues.</p>
+          <p>This enhancement mainly supports Outcomes 3, 4, and 5. Collaboration and communication are covered more directly in the self-assessment and code review.</p>
+          <p>The biggest thing I learned is that database performance work is about having eyes on the performance of your queries. It's incredibly hard to make changes if you aren't testing to see what impact they have. I expected the index to help, but I didn't expect the aggregation to stop touching documents entirely. I only know about this because I decided to test my database properly instead of relying on assumptions about what an index does.</p>
+          <p>My main challenge was scope discipline. I have a bad habit of continuing to find more things I could improve. It would have been easy to fall down the rabbit hole of reworking the UI, expanding the tests, and making several other changes that were not directly related to the database enhancement.</p>
+          <p>I also got a lot of practice with reading MongoDB documentation and wrapping my head around how MongoDB configures indexing and aggregation.</p>
+          <p>When I changed the invalid filter input behavior from a KeyError to a deliberate ValueError, a test from my software design enhancement failed right away when I ran pytest. It caught the change in behavior which is something you want your tests to catch. I was able to update my tests since this was an intended change, but it was a good example of testing working. If I hadn't made this change intentionally, it would have brought it to my attention, so a behavior change wouldn't have slipped past me unnoticed.</p>
+          <p>The feedback I received was to include screenshots of the larger changes. I carried that into the final ePortfolio with visual evidence of the index, projection, read-only access, explain results, and permission test.</p>
+        </article>
+        <h2 class="section-head">Key Changes</h2>
+        <figure class="fig">
+          <div class="frame"><img src="assets/screenshots/e3-compound-index.webp" width="828" height="558" loading="lazy" alt="create_index.js in full, with comments explaining the ESR field ordering above a createIndex call on animal_type, sex_upon_outcome, breed, and age_upon_outcome_in_weeks, named rescue_profile_idx."></div>
+          <figcaption>The compound index behind the rescue profile queries, with fields ordered using MongoDB's Equality, Sort, Range (ESR) guideline. The original project never defined or documented an index, so this change has no before image. <a class="fullsize" href="assets/screenshots/e3-compound-index.png">View full size</a></figcaption>
+        </figure>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Original</span><img src="assets/screenshots/e3-projection-original.webp" width="777" height="277" loading="lazy" alt="animal_shelter.py, lines 76 to 86, showing the read method calling find with only a query argument and no projection.">
+            <a class="fullsize" href="assets/screenshots/e3-projection-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">Enhanced</span><img src="assets/screenshots/e3-projection-enhanced.webp" width="881" height="362" loading="lazy" alt="animal_reader.py, lines 27 to 40, showing the DASHBOARD_FIELDS projection dictionary excluding _id and listing the ten fields the dashboard uses.">
+            <a class="fullsize" href="assets/screenshots/e3-projection-enhanced.png">View full size</a></div>
+          </div>
+          <figcaption>The original read method returned whole documents. The enhanced reader applies a fixed projection at the database, cutting a representative document from 17 fields and 502 bytes to the 10 fields and 283 bytes the dashboard actually uses.</figcaption>
+        </figure>
+        <figure class="fig fig-trio">
+          <div class="frames">
+            <div class="frame"><span class="tag tag-step">Original class</span><img src="assets/screenshots/e3-access-original.webp" width="1227" height="402" loading="lazy" alt="VS Code&#x27;s Outline panel for animal_shelter.py, listing the AnimalShelter class with __init__, create, read, update, delete, and close methods, beside the file&#x27;s docstring.">
+            <a class="fullsize" href="assets/screenshots/e3-access-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-step">Read-only class</span><img src="assets/screenshots/e3-animal-reader.webp" width="1321" height="378" loading="lazy" alt="VS Code&#x27;s Outline panel for animal_reader.py, listing the AnimalReader class with __init__, find_animals, get_breed_summary, and close, beside a docstring describing the class as read-only.">
+            <a class="fullsize" href="assets/screenshots/e3-animal-reader.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-step">Database role</span><img src="assets/screenshots/e3-readonly-role.webp" width="892" height="587" loading="lazy" alt="create-user.js in full, creating a role named animalReader whose only privilege is the find action on the aac animals collection, then creating the aacuser account holding just that role.">
+            <a class="fullsize" href="assets/screenshots/e3-readonly-role.png">View full size</a></div>
+          </div>
+          <figcaption>The dashboard only ever reads, so both the code and the database account were narrowed to match. The original class exposed create, update, and delete alongside read. Its replacement exposes only reads, and the account the dashboard connects with holds a role whose single privilege is <code>find</code> on one collection.</figcaption>
+        </figure>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Before</span><img src="assets/screenshots/e3-explain-before.webp" width="633" height="552" loading="lazy" alt="Captured explain output listing every rescue profile query as a COLLSCAN with 10,000 documents examined, followed by a projection size check reporting 17 fields and 502 bytes against 10 fields and 283 bytes.">
+            <a class="fullsize" href="assets/screenshots/e3-explain-before.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">After</span><img src="assets/screenshots/e3-explain-after.webp" width="802" height="543" loading="lazy" alt="Captured explain output listing each rescue profile query as an IXSCAN on rescue_profile_idx with 17, 5, and 4 documents examined, the aggregations at 0 documents examined, and Reset remaining a COLLSCAN.">
+            <a class="fullsize" href="assets/screenshots/e3-explain-after.png">View full size</a></div>
+          </div>
+          <figcaption>Before the index, each rescue profile query scanned all 10,000 documents. Afterward, the indexed queries only examine the documents they return, and the breed aggregations can run from the index keys without reading the documents at all. Reset still scans because it intentionally asks for every record. The after file was regenerated with clearer stage labels, which is why its wording differs slightly from the before file.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="frame"><img src="assets/screenshots/e3-aacuser-permission-test.webp" width="1971" height="897" loading="lazy" alt="A mongosh session authenticated as aacuser, showing connectionStatus reporting the animalReader role, a successful document count, findOne, and aggregation, then updateOne and deleteOne each returning MongoServerError[Unauthorized]."></div>
+          <figcaption>A shell session authenticated as the account the dashboard uses. It reports holding only the <code>animalReader</code> role, reads and aggregations succeed, and both a write and a delete are refused. Showing the reads working first confirms that the account still has the access the dashboard needs, while the denied writes show that the restriction is intentional. <a class="fullsize" href="assets/screenshots/e3-aacuser-permission-test.png">View full size</a></figcaption>
+        </figure>
+        <section class="artifact-links">
+          <h2 class="section-head">Artifact files</h2>
+          <ul>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-3-databases/original">Original source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-3-databases/enhanced">Enhanced source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/enhancement-3-databases/enhanced/README.md">Setup and usage</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/narratives/enhancement-3-narrative.docx">Narrative (DOCX)</a></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>CS-499 Computer Science Capstone &middot; Southern New Hampshire University &middot; <a href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

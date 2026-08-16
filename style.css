@@ -1,0 +1,263 @@
+/* CS-499 ePortfolio - Michael Daniel */
+
+:root {
+  --ink:     #1a1d21;
+  --paper:   #ffffff;
+  --surface: #f4f6f7;
+  --rule:    #d7dbdf;
+  --muted:   #5c636b;
+  --accent:  #1f5f5b;
+
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono",
+          Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* ---------- links ---------- */
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: .6rem 1rem;
+  border: 2px solid var(--accent);
+  z-index: 10;
+}
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* ---------- layout ---------- */
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Text columns stay readable. Figures, tables and the video stay full width. */
+p, h1, h2, h3, li, figcaption { max-width: 72ch; }
+
+main { padding: 2.5rem 0 4rem; }
+
+/* ---------- header / nav / footer ---------- */
+
+header.site { border-bottom: 1px solid var(--rule); padding: 1.5rem 0 1.25rem; }
+
+.name { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+.name a { color: var(--ink); text-decoration: none; }
+.name a:hover { color: var(--accent); }
+.course { margin: .15rem 0 0; color: var(--muted); font-size: .875rem; }
+
+nav.site {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: .9rem;
+}
+nav.site .wrap { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+
+nav.site a {
+  display: block;
+  padding: .8rem 0;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+nav.site a:hover { color: var(--accent); }
+
+nav.site a[aria-current="page"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+nav.site a.ext { color: var(--muted); margin-left: auto; }
+
+footer.site {
+  border-top: 1px solid var(--rule);
+  padding: 1.5rem 0 2.5rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+footer.site p { margin: 0; }
+
+/* ---------- typography ---------- */
+
+h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 .5rem; }
+
+h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  margin: 2.5rem 0 .75rem;
+}
+
+/* Rules separate site components, not headings inside the writing. */
+.section-head {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+h3 { font-size: 1.05rem; margin: 1.75rem 0 .4rem; }
+
+p { margin: 0 0 1.1rem; }
+
+code {
+  font-family: var(--mono);
+  font-size: .9em;
+  background: var(--surface);
+  padding: .1em .35em;
+  border-radius: 3px;
+}
+
+.artifact-name { margin: 0; font-size: 1.1rem; }
+
+.artifact-meta {
+  font-family: var(--mono);
+  font-size: .8rem;
+  color: var(--muted);
+  margin: .35rem 0 2rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  margin: 0 0 2rem;
+}
+.note p { margin: 0; }
+
+/* ---------- home page ---------- */
+
+.cards { list-style: none; margin: 0; padding: 0; }
+.cards li { border-top: 1px solid var(--rule); padding: 1.25rem 0; }
+.cards h3 { margin: 0; font-size: 1.1rem; }
+.cards h3 a { text-decoration: none; }
+.cards h3 a:hover { text-decoration: underline; }
+
+.cards .sub {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--muted);
+  margin: .2rem 0 .6rem;
+}
+
+.cards p:last-child { margin: 0; }
+
+table.outcomes { border-collapse: collapse; width: 100%; font-size: .95rem; }
+
+table.outcomes th, table.outcomes td {
+  text-align: left;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+table.outcomes thead th {
+  background: var(--surface);
+  font-size: .78rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+td.onum { font-family: var(--mono); color: var(--muted); }
+
+/* ---------- figures ---------- */
+
+.fig { margin: 2.5rem 0; }
+
+.frame { border: 1px solid var(--rule); background: var(--surface); padding: .5rem; }
+
+.frame img { display: block; width: 100%; height: auto; background: var(--paper); }
+
+.tag {
+  display: block;
+  font-family: var(--mono);
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: .5rem;
+  color: var(--muted);
+}
+
+.tag-after, .tag-step { color: var(--accent); }
+
+.fig .frames { display: grid; gap: 1rem; }
+
+figcaption {
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+  margin-top: .85rem;
+}
+
+figcaption code { background: #e9edee; }
+
+a.fullsize {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .72rem;
+  margin-top: .5rem;
+  color: var(--muted);
+}
+
+/* ---------- artifact links ---------- */
+
+.artifact-links ul { list-style: none; margin: 0; padding: 0; }
+.artifact-links li { border-bottom: 1px solid var(--rule); padding: .65rem 0; }
+.artifact-links li:first-child { border-top: 1px solid var(--rule); }
+
+/* ---------- video ---------- */
+
+.video {
+  aspect-ratio: 16 / 9;
+  margin: 1.5rem 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* ---------- responsive ---------- */
+
+@media (min-width: 900px) {
+  .fig-pair .frames { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1000px) {
+  .fig-trio .frames { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+  nav.site { position: static; }
+  body { font-size: 16px; }
+  h1 { font-size: 1.6rem; }
+  nav.site .wrap { gap: 0 1rem; font-size: .85rem; }
+  nav.site a.ext { margin-left: 0; }
+  main { padding: 1.75rem 0 3rem; }
+}
+
+@media print {
+  nav.site, .skip, a.fullsize { display: none; }
+  body { font-size: 11pt; }
+  .frame { break-inside: avoid; }
+}

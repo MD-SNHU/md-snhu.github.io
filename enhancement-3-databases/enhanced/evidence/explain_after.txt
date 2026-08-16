@@ -1,0 +1,23 @@
+Water Rescue (find): IXSCAN (rescue_profile_idx) -> FETCH
+  stage returned 17, docs examined 17, keys examined 21, 0 ms
+Water Rescue (aggregation):
+  stage returned 1, docs examined 0, keys examined 17, 0 ms
+
+Mountain or Wilderness Rescue (find): IXSCAN (rescue_profile_idx) -> FETCH
+  stage returned 5, docs examined 5, keys examined 12, 0 ms
+Mountain or Wilderness Rescue (aggregation):
+  stage returned 4, docs examined 0, keys examined 5, 0 ms
+
+Disaster or Individual Tracking (find): IXSCAN (rescue_profile_idx) -> FETCH
+  stage returned 4, docs examined 4, keys examined 10, 0 ms
+Disaster or Individual Tracking (aggregation):
+  stage returned 3, docs examined 0, keys examined 4, 0 ms
+
+Reset (find): COLLSCAN
+  stage returned 10000, docs examined 10000, keys examined 0, 1 ms
+Reset (aggregation):
+  stage returned 817, docs examined 10000, keys examined 0, 3 ms
+
+Projection size check on one document:
+  full: 17 fields, 502 bytes as json
+  projected: 10 fields, 283 bytes as json

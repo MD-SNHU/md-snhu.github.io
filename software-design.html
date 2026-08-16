@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Software Design and Engineering | CS-499 ePortfolio</title>
+    <meta name="description" content="Enhancement One: restructuring a Dash and MongoDB dashboard from a single notebook cell into a modular, tested Python application.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <p class="name"><a href="index.html">Michael Daniel</a></p>
+        <p class="course">CS-499 Computer Science Capstone &middot; Southern New Hampshire University</p>
+      </div>
+    </header>
+    <nav class="site" aria-label="Portfolio sections">
+      <div class="wrap">
+        <a href="index.html">Self-Assessment</a>
+        <a href="code-review.html">Code Review</a>
+        <a href="software-design.html" aria-current="page">Software Design</a>
+        <a href="algorithms.html">Algorithms</a>
+        <a href="databases.html">Databases</a>
+        <a class="ext" href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a>
+      </div>
+    </nav>
+    <main id="main">
+      <div class="wrap">
+        <article>
+          <h1>Enhancement One: Software Design and Engineering</h1>
+          <p class="artifact-name">Grazioso Salvare Dashboard</p>
+          <p class="artifact-meta">Python, Dash, and MongoDB &middot; originally built for CS-340</p>
+          <p>This app is a Dash and MongoDB dashboard for the fictional search-and-rescue organization Grazioso Salvare. It allows a user to filter Austin Animal Center shelter data by rescue-training profiles. This is the CS-499 Software Design and Engineering enhancement of my CS-340 project. I originally built this artifact in February 2026 for CS-340.</p>
+          <figure class="fig">
+            <div class="frame"><img src="assets/screenshots/e1-dashboard-finished.webp" width="2545" height="1562" alt="The running Grazioso Salvare dashboard, showing rescue profile radio buttons, a filtered table of five dogs, a pie chart titled &quot;Breeds in Current View&quot;, and a map with a marker on the selected animal."></div>
+            <figcaption>The finished dashboard filtered to the Mountain or Wilderness Rescue profile. Selecting a row moves the map marker, and the chart summarizes the breeds in the current view. <a class="fullsize" href="assets/screenshots/e1-dashboard-finished.png">View full size</a></figcaption>
+          </figure>
+          <p>I selected this artifact to include it in my portfolio for several reasons. I liked that we were working with real-world data in a project that felt like an app that would actually be built for a customer. I liked that it also made use of MongoDB to store this data and the Dash framework for the dashboard itself. I wanted to use this artifact to gain more experience with both the Dash framework and MongoDB.</p>
+          <p>There are several components of my improved artifact that showcase my skills and abilities in software development. The biggest skill I believe this project showcases is my ability to take a single cell Jupyter Notebook project and translate it into a full app that makes proper use of modules. I built this as a standalone app that uses app.py as an entry point and separate modules for everything from configuration to data access, layout and the callbacks. I set up the project with a proper package structure and it's much easier to read through and maintain. One of the biggest changes I made was to consolidate the three copy and pasted queries into a single profiles dictionary and then I made one function that builds the query. I then set the radio buttons on the dashboard to be generated from that same dictionary. This prevents the UI from being outdated if more search types are added in the future, and it saves time by not having to update the dashboard UI manually. I'm also quite pleased with how I'm having this project handle credentials. Instead of just having the credentials being hardcoded, I've built a separate python module (config.py) that pulls the credentials from a .env file and then uses a frozen dataclass and function to build the configuration. I've also made a concerted effort to really address how robust the code is. I've tried to code it so it's much more robust against empty datasets and I've added proper logging throughout. This allows for much more visibility when something goes wrong. The improved input validation and defensive programming enhancements help prevent things from going wrong in the first place.</p>
+          <p>The skills I'm showing with this enhancement are modular application design, separation of concerns, configuration management, input validation and error handling, logging, unit testing with mocks, and setting up the development environment with Docker.</p>
+          <p>Outcomes 4 and 5 are the strongest ones this enhancement demonstrates. Improved abstraction, the Dash application structure, how I set up the configuration and logging and pytest all meet the 4th course outcome. I also added a Docker Compose setup for MongoDB, so anyone who wants to run this project can bring up the database and the accounts it needs without installing MongoDB themselves. I also made good progress toward Outcome 5 by removing the hardcoded credentials, using environment variables, improved input validation, and handling errors much better. The delete method now refuses an empty query instead of running it, since an empty filter in MongoDB matches every document in the collection. Update works the same way. I made a custom DataAccessError exception so when a failure occurs it's not just sending back an empty list like the original project. I also discovered that pymongo connects lazily, so I set up a quick connection check in my constructor. Both of these greatly enhanced the error-handling of my project. I also added testing for this project using pytest and unittest.mock library. I currently have 10 unit tests that cover things like failures raising my custom exception and checking that invalid data doesn't reach the database.</p>
+          <p>This enhancement mainly supports Outcomes 4 and 5. Outcomes 1, 2, and 3 were not directly addressed by this enhancement and are represented more clearly in other parts of my portfolio.</p>
+          <p>I feel that I've learned quite a bit from this enhancement. I have a better understanding of how the Dash framework is set up and used. It helped me practice how to think about clean file structures and reading through documentation of frameworks that I'm unfamiliar with. This project also gave me more experience using pytest and mocking MongoClient with Python's unittest.mock library.</p>
+          <p>I faced several challenges when enhancing this project. The biggest challenge was the initial planning phase. Before starting to code anything, I really thought long and hard about how I wanted to break the project down into separate modules. Even after having that planned out, I ended up adding data.py to handle turning the MongoDB records into DataFrames. The original built that DataFrame in each branch of the filter callback and again at startup, and dropped the _id column in two of those spots. Pulling it into one function meant the conversion only lives in one place now, and it gave me a single spot to handle an empty result instead of letting it crash the way the original did. I also had to battle an issue where I couldn't get my map to render on the webpage. It turned out that moving my layout from a fixed 1000px to a responsive width exposed that the CSS grid classes in the original came from a stylesheet that was never actually loaded. This was causing the div that contained the map to collapse to 0px. That took some time to troubleshoot and finally get the map to render correctly. Beyond that, I worked through the normal process of finding and fixing smaller errors while trying to keep my comments detailed and useful. I decided to make my comments a bit longer than I usually would and to try and call out the reasoning behind each of my main enhancements.</p>
+          <p>The feedback I received on this milestone was to use screenshots to make the larger changes easier to see. I carried that into the final ePortfolio by showing the main changes visually alongside the narrative.</p>
+        </article>
+        <h2 class="section-head">Key Changes</h2>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Original</span><img src="assets/screenshots/e1-structure-original.webp" width="1437" height="1013" loading="lazy" alt="The original CS-340 notebook open in VS Code&#x27;s Jupyter editor, lines 23 to 62, showing a hardcoded username and redacted password at lines 30 and 31, the database connection at 34, and the Dash layout construction beginning at 54.">
+            <a class="fullsize" href="assets/screenshots/e1-structure-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">Enhanced</span><img src="assets/screenshots/e1-structure-enhanced.webp" width="1325" height="1280" loading="lazy" alt="The enhanced project&#x27;s app.py open in VS Code, all 49 lines visible, beside a file explorer listing the dashboard package modules, a tests folder, Docker files, and requirements.">
+            <a class="fullsize" href="assets/screenshots/e1-structure-enhanced.png">View full size</a></div>
+          </div>
+          <figcaption>The original ran as one large Jupyter notebook cell, with the database credentials, data load, and layout construction all sharing one scope. My enhanced version uses a small entry point that pulls together separate modules for configuration, database access, layout, callbacks, and the rest of the application.</figcaption>
+        </figure>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Original</span><img src="assets/screenshots/e1-queries-original.webp" width="1743" height="895" loading="lazy" alt="The original notebook&#x27;s filter callback, lines 136 to 170, with three near-identical if and elif branches, each containing an inline MongoDB query for one rescue profile.">
+            <a class="fullsize" href="assets/screenshots/e1-queries-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">Enhanced</span><img src="assets/screenshots/e1-queries-enhanced.webp" width="1360" height="1537" loading="lazy" alt="The enhanced queries.py in full, showing the RESCUE_PROFILES dictionary defining three rescue profiles and the build_rescue_query function that assembles a MongoDB filter from a profile name.">
+            <a class="fullsize" href="assets/screenshots/e1-queries-enhanced.png">View full size</a></div>
+          </div>
+          <figcaption>The original repeated a near-identical query block for each rescue profile inside the callback. My enhanced version stores the profiles in one dictionary and builds every query through one function, so adding a rescue profile means editing one dictionary instead of hunting through the callback.</figcaption>
+        </figure>
+        <section class="artifact-links">
+          <h2 class="section-head">Artifact files</h2>
+          <ul>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-1-software-design/original">Original source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-1-software-design/enhanced">Enhanced source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/enhancement-1-software-design/enhanced/README.md">Setup and usage</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/narratives/enhancement-1-narrative.docx">Narrative (DOCX)</a></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>CS-499 Computer Science Capstone &middot; Southern New Hampshire University &middot; <a href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

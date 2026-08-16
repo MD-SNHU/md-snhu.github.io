@@ -1,0 +1,23 @@
+Water Rescue (find): COLLSCAN
+  returned 17, docs examined 10000, keys examined 0, 3 ms
+Water Rescue (aggregation):
+  returned 1, docs examined 10000, keys examined 0, 2 ms
+
+Mountain or Wilderness Rescue (find): COLLSCAN
+  returned 5, docs examined 10000, keys examined 0, 2 ms
+Mountain or Wilderness Rescue (aggregation):
+  returned 4, docs examined 10000, keys examined 0, 2 ms
+
+Disaster or Individual Tracking (find): COLLSCAN
+  returned 4, docs examined 10000, keys examined 0, 3 ms
+Disaster or Individual Tracking (aggregation):
+  returned 3, docs examined 10000, keys examined 0, 2 ms
+
+Reset (find): COLLSCAN
+  returned 10000, docs examined 10000, keys examined 0, 1 ms
+Reset (aggregation):
+  returned 817, docs examined 10000, keys examined 0, 3 ms
+
+Projection size check on one document:
+  full: 17 fields, 502 bytes as json
+  projected: 10 fields, 283 bytes as json

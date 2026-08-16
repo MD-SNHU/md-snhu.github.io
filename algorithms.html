@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Algorithms and Data Structures | CS-499 ePortfolio</title>
+    <meta name="description" content="Enhancement Two: replacing std::unordered_map with a custom hash table in a C++ course advising program.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <p class="name"><a href="index.html">Michael Daniel</a></p>
+        <p class="course">CS-499 Computer Science Capstone &middot; Southern New Hampshire University</p>
+      </div>
+    </header>
+    <nav class="site" aria-label="Portfolio sections">
+      <div class="wrap">
+        <a href="index.html">Self-Assessment</a>
+        <a href="code-review.html">Code Review</a>
+        <a href="software-design.html">Software Design</a>
+        <a href="algorithms.html" aria-current="page">Algorithms</a>
+        <a href="databases.html">Databases</a>
+        <a class="ext" href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a>
+      </div>
+    </nav>
+    <main id="main">
+      <div class="wrap">
+        <article>
+          <h1>Enhancement Two: Algorithms and Data Structures</h1>
+          <p class="artifact-name">Course Planner</p>
+          <p class="artifact-meta">C++ &middot; originally built for CS-300</p>
+          <p>The artifact for this enhancement is the course advising program I built in C++ for CS-300, Data Structures and Algorithms, in 2025. It's a console application that loads course data from a CSV file, prints the full course list in alphanumeric order, and lets the user print a single course to see its name and prerequisites. The original version stored everything in an unordered_map from the C++ standard library. Earlier in the CS-300 class, I compared a vector, a hash table, and a binary search tree for this problem. I decided to use the hash table because looking up one course requires fast access by course number.</p>
+          <p>I picked this artifact because I always wished that we had gone more in depth during this class into how the specific data structures worked. While this was touched upon in the readings, we never did a project that really had us do a deep dive into one data structure or algorithm. So, for an ePortfolio piece targeting algorithms and data structures, I decided to focus my enhancement on replacing unordered_map with a hash table I built myself.</p>
+          <p>Before I started writing code for the enhancement, I researched how the real standard library implementations actually work so my design decisions would be based on more than guessing. My research ended up answering three main design questions I had when I started the project. My hash function is a polynomial string hash with a multiplier of 31. This is the same approach that Java uses for String.hashCode() (Oracle, n.d.). The multiplier is a small prime, which is a common choice for string hashing. Since none of my bucket counts are multiples of 31, the multiplier also does not share factors with them (Sedgewick &amp; Wayne, n.d.). My bucket counts follow a sequence of primes that roughly doubles, and the table resizes when the load factor passes 1.0. Both of these came from reading about GCC libstdc++'s prime rehash policy, which picks a prime bucket count and defaults the max load factor to 1.0 (Free Software Foundation, n.d.). Cppreference documents that same 1.0 default for a newly constructed unordered_map (cppreference.com, n.d.). My table isn't a copy of libstdc++, but it uses the same general strategy I researched. Collisions are handled with separate chaining, and each bucket holds a linked list of nodes that I manage myself with new and delete. As long as the hash spreads keys fairly evenly, the expected search time with chaining is O(1 + a), where a is the load factor, which is why keeping the load factor near 1 keeps lookups fast (Demaine &amp; Devadas, 2011).</p>
+          <p>The second part of my enhancement fixes an algorithmic weakness in how the program printed the full sorted course list. Since a hash table doesn't keep anything in order, the original version copied every Course object into a vector and then re-sorted it on every single print. The enhanced version sorts the course keys a single time after a successful file load, and every print after that reuses the cached list. I was debating which solution to use, but it occurred to me that the course catalog only changes when a new file gets loaded. So, the most straightforward solution was to sort once and read from it many times. I was initially debating using something like a standard ordered set or a balanced tree, but that would only really make sense if the data could change between each print request.</p>
+          <p>The third part of my enhancement was how the program imports course data. The original loader wrote directly into the live catalog. That was fine for the original assignment, which only needed to load one small CSV file, but it created awkward behavior once I started testing repeated and invalid loads. A second valid file could merge with the existing catalog and overwrite duplicate course numbers, while a failed load could leave the old data in place even though the program reported that no data was loaded.</p>
+          <p>For the enhancement, I changed the loader to build a temporary table and check the file before replacing the live catalog. It skips malformed records, reports duplicate course numbers, warns about missing prerequisites, and only replaces the existing catalog if the file contains at least one usable course. I also normalize course numbers and prerequisites to uppercase so they match the search input.</p>
+          <p>The skills I'm displaying for this enhancement are custom data structure implementation, hashing, collision handling, resizing and rehashing, manual memory management, complexity analysis, benchmarking, and choosing between competing structures based on how the data actually gets used.</p>
+          <p>I wanted to ensure that my enhancements actually worked, that lookups stayed quick as the catalog grew, and that my cached reads actually improved the repeated sorted printing. I wrote a benchmark that generates course catalogs at three sizes and measures insert, lookup, and both versions of the sorted full course list print. I left the console output out of the timing so I/O wouldn't hide the cost of the actual copying, sorting, and lookups. I built it with g++ 15.2 and -O2 on WSL2 Ubuntu, and everything compiles clean under C++17 with -Wall, -Wextra, and -Wpedantic. The ten thousand random lookups took 50, 73, and 111 microseconds against test catalogs of 100, 1,000, and 10,000 courses. The longest chain in the table at 10,000 courses was 4, which was the kind of distribution I was hoping to see from the hash function. The clearest performance difference showed up in repeated full-course printing. The old sorting approach took 154,905 microseconds to do 100 sorted prints of 10,000 courses. The cached key approach took 8,846 microseconds, and that includes the one-time sort. That comes out to about 17 times faster. Does this make an actual performance difference for the app? Not really, since the real catalog is small, but I think it was very interesting to see how differently the two approaches behaved once the data and the repeated prints scaled up. One limitation is that I've only run this benchmark on my desktop that has an AMD 9950X3D processor, so I'm not sure how the results would differ on other hardware.</p>
+          <p>This enhancement was aimed at Outcomes 3 and 4, and I think I met both. For Outcome 3, I evaluated trade-offs involving the custom hash table, collision and resizing strategies, and cached keys instead of another ordered structure. For Outcome 4, I implemented and tested the enhancement, improved the file-loading process, and used a benchmark to evaluate the finished project. Collaboration, communication, and security are represented more directly elsewhere in my portfolio.</p>
+          <p>I kept the outcomes I was aiming for, but I did change three implementation decisions along the way. My original flowchart had duplicate course numbers updating the existing record. I decided instead to keep the first one and report the duplicate, since I didn't want to be silently overwriting a record. I also originally was going to be doing the hash table resizing at 75 percent and doubling the table. However, after reading how GCC libstdc++ actually does it, I switched to a load factor of 1.0 with prime bucket sizes, so I'm matching the same strategy I researched (Free Software Foundation, n.d.). My third change was the sorted output. I had initially planned on possibly maintaining a separate ordered set or balanced tree, but I went with building and sorting a cached vector of keys after each successful load. Since the catalog doesn't change between print requests, that gave me the ordered output I needed without adding another complex data structure.</p>
+          <p>I feel that I've learned quite a bit while working on this enhancement. The biggest thing I learned is how working with the raw pointers really forces you to think about every function in the class. When using unordered_map, you don't have to think about how its memory is managed at all. However, with my own nodes, insert, remove, resize, clear, and the destructor all have to take into account who owns each node and when it should get deleted. Resize is a great example of how tricky this can be. I initially thought about copying the nodes into the resized bucket array. I ended up relinking the existing nodes instead, which meant I had to save each node's next pointer before changing it or I would lose the rest of the chain. As you can imagine, memory management took quite a bit of time to wrap my head around for this project.</p>
+          <p>A problem that took quite a while to figure out was that my table couldn't be swapped. I deleted the copy constructor and copy assignment to prevent double frees, but my whole file loader design depended on swapping in a temporary catalog. Since the class was now neither copyable nor movable, std::swap couldn't exchange two tables anymore. I ended up making a small swap method of my own to fix this. The lesson I learned is that when you remove a capability from a class, you need to go check what else was depending on it.</p>
+          <p>Getting the file loader working how I wanted took a lot longer than I expected. I built a set of broken CSV files to test with for each failure that I could think of, like duplicate records, missing fields, missing prerequisites, and files with nothing usable in them. I manually worked through those files until the program handled each case the way I had decided it should. I've included these test files in my project so that anyone who wants to test my file loader can do so.</p>
+          <p>The benchmark also took a decent amount of time and research to make it fair. I built the old-way comparison around an unordered_map running the original program's exact copy-and-sort logic. I also chose not to race my custom hash table directly against unordered_map. The standard library has decades of tuning behind it, and the point of my implementation was to show how the structure works and check that it scales the way the analysis predicts.</p>
+          <p>The feedback I received was to make the larger changes easier to see with screenshots. I carried that into the final ePortfolio with side-by-side comparisons of the hash table and loader changes.</p>
+          <h2>References</h2>
+          <p>cppreference.com. (n.d.). std::unordered_map&lt;Key, T, Hash, KeyEqual, Allocator&gt;::unordered_map. Retrieved July 20, 2026, from <a href="https://en.cppreference.com/w/cpp/container/unordered_map/unordered_map.html">https://en.cppreference.com/w/cpp/container/unordered_map/unordered_map.html</a></p>
+          <p>Demaine, E., &amp; Devadas, S. (2011). Lecture 8: Hashing with chaining [Lecture notes]. MIT OpenCourseWare. Retrieved July 20, 2026, from <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/mit6_006f11_lec08/">https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/mit6_006f11_lec08/</a></p>
+          <p>Free Software Foundation. (n.d.). std::__detail::_Prime_rehash_policy struct reference [Source code documentation]. GCC 10.5.0 libstdc++ documentation. Retrieved July 20, 2026, from <a href="https://gcc.gnu.org/onlinedocs/gcc-10.5.0/libstdc++/api/a05635.html">https://gcc.gnu.org/onlinedocs/gcc-10.5.0/libstdc++/api/a05635.html</a></p>
+          <p>Oracle. (n.d.). String (Java SE documentation): hashCode(). Retrieved July 20, 2026, from <a href="https://docs.oracle.com/en/java/javase/13/docs/api/java.base/java/lang/String.html">https://docs.oracle.com/en/java/javase/13/docs/api/java.base/java/lang/String.html</a></p>
+          <p>Sedgewick, R., &amp; Wayne, K. (n.d.). 3.4 Hash tables. Algorithms, 4th Edition. Retrieved July 20, 2026, from <a href="https://algs4.cs.princeton.edu/34hash/">https://algs4.cs.princeton.edu/34hash/</a></p>
+        </article>
+        <h2 class="section-head">Key Changes</h2>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Original</span><img src="assets/screenshots/e2-hash-original.webp" width="548" height="263" loading="lazy" alt="C++ source, lines 214 to 224, showing main() declaring unordered_map&lt;string, Course&gt; courseTable.">
+            <a class="fullsize" href="assets/screenshots/e2-hash-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">Enhanced</span><img src="assets/screenshots/e2-hash-enhanced.webp" width="966" height="697" loading="lazy" alt="HashTable.h, lines 138 to 165, showing the insert method walking a bucket chain to reject duplicate keys, inserting the new node at the head of the chain, and resizing once the load factor passes 1.0.">
+            <a class="fullsize" href="assets/screenshots/e2-hash-enhanced.png">View full size</a></div>
+          </div>
+          <figcaption>The original stored the course catalog in a <code>std::unordered_map</code>. The enhanced version uses a hash table written for this project, with separate chaining, duplicate detection on insert, and load-factor-based resizing.</figcaption>
+        </figure>
+        <figure class="fig fig-pair">
+          <div class="frames">
+            <div class="frame"><span class="tag">Original</span><img src="assets/screenshots/e2-loader-original.webp" width="957" height="578" loading="lazy" alt="C++ source, lines 47 to 70, showing loadCourseData taking an unordered_map by reference, prompting for a filename, and opening the file.">
+            <a class="fullsize" href="assets/screenshots/e2-loader-original.png">View full size</a></div>
+            <div class="frame"><span class="tag tag-after">Enhanced</span><img src="assets/screenshots/e2-loader-enhanced.webp" width="957" height="648" loading="lazy" alt="C++ source, lines 63 to 89, showing an ENHANCEMENT comment above Catalog::loadFromFile, an error path stating the current catalog was not changed, and a HashTable tempTable declared at line 83.">
+            <a class="fullsize" href="assets/screenshots/e2-loader-enhanced.png">View full size</a></div>
+          </div>
+          <figcaption>The original loader wrote parsed records straight into the caller's live catalog, so a bad file could leave it half-populated. The enhanced loader builds a temporary table first and only replaces the catalog if the file produces at least one usable course.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="frame"><img src="assets/screenshots/benchmark-results.webp" width="1002" height="505" loading="lazy" alt="Terminal output for catalogs of 100, 1,000, and 10,000 courses, listing insertion time, bucket count, load factor, longest chain, lookup time, and sorted print timings for the copy-and-sort approach against the cached-keys approach."></div>
+          <figcaption>Benchmark output across three catalog sizes. The 17 to 20 times faster sorted-print result measures the cached sorted keys change, sorting the course keys once after load and reusing that order on every print. It does not measure the replacement of <code>unordered_map</code> with the custom hash table shown above. <a class="fullsize" href="assets/screenshots/benchmark-results.png">View full size</a></figcaption>
+        </figure>
+        <section class="artifact-links">
+          <h2 class="section-head">Artifact files</h2>
+          <ul>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-2-algorithms/original">Original source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/tree/main/enhancement-2-algorithms/enhanced">Enhanced source</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/enhancement-2-algorithms/README.md">Setup and usage</a></li>
+            <li><a href="https://github.com/MD-SNHU/md-snhu.github.io/blob/main/narratives/enhancement-2-narrative.docx">Narrative (DOCX)</a></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>CS-499 Computer Science Capstone &middot; Southern New Hampshire University &middot; <a href="https://github.com/MD-SNHU/md-snhu.github.io">GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
